@@ -1,0 +1,34 @@
+# Base Image: ROS 2 Humble on Jetson Nano
+FROM dustynv/ros:humble-ros-base-l4t-r32.7.1
+
+# 1. NUKE THE BROKEN REPO
+# The key is expired, and we don't need to download new ROS packages. 
+# We delete any file starting with 'ros' in the sources list to unblock apt.
+RUN rm -f /etc/apt/sources.list.d/ros*.list
+
+# 2. INSTALL TOOLS (Now apt-get update will work!)
+# We install SSH Server, GStreamer, and Python bindings from standard Ubuntu repos.
+RUN apt-get update && apt-get install -y \
+    openssh-server \
+    gstreamer1.0-tools gstreamer1.0-plugins-base \
+    gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
+    libgstreamer1.0-dev \
+    python3-gst-1.0 python3-gi gir1.2-gstreamer-1.0 \
+    nano git iputils-ping net-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. CONFIGURE SSH SERVER (Port 2222)
+# We use Port 2222 to avoid conflict with the Jetson's main SSH port.
+RUN mkdir /var/run/sshd && \
+    echo 'root:risc' | chpasswd && \
+    useradd -m -s /bin/bash tayeb && \
+    echo 'tayeb:1' | chpasswd && \
+    sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#Port 22/Port 2222/' /etc/ssh/sshd_config
+
+# 4. SETUP WORKSPACE
+WORKDIR /root/workspace
+ENV GST_DEBUG=2
+
+# 5. START
+CMD ["/usr/sbin/sshd", "-D"]

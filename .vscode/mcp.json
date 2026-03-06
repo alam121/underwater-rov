@@ -1,0 +1,12 @@
+{
+    "servers": {
+        "dvl-a50 Docs": {
+            "type": "sse",
+            "url": "https://gitmcp.io/paagutie/dvl-a50"
+        },
+        "pixi Docs": {
+            "type": "sse",
+            "url": "https://gitmcp.io/prefix-dev/pixi/"
+        }
+    }
+}

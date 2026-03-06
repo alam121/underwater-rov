@@ -1,0 +1,10 @@
+[submodule "code/surface-computer/src/gscam"]
+	path = code/surface-computer/src/gscam
+	url = https://github.com/TayebAlsh/gscam
+	branch = ros2
+[submodule "code/surface-computer/src/ros_avoidnet_integration"]
+	path = code/surface-computer/src/ros_avoidnet_integration
+	url = https://github.com/TayebAlsh/ros-avoidnet-integration.git
+[submodule "code/surface-computer/src/proposed_aerial_msgs"]
+	path = code/surface-computer/src/proposed_aerial_msgs
+	url = https://github.com/TayebAlsh/proposed_aerial_msgs

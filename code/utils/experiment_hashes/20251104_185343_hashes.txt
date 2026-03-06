@@ -1,0 +1,24 @@
+Experiment hashes collected on: Tue 04 Nov 2025 03:53:43 PM UTC
+Source directories: ~/.rov and /home/risc/code_bases/projection-tuv
+
+
+== Repository: ros_avoidnet_integration ==
+Branch: master
+Latest: 39fd96d
+
+== Repository: rviz_aerial_plugins ==
+Branch: ping2_rviz
+Latest: 10a1282
+
+== Repository: proposed_aerial_msgs ==
+Branch: master
+Latest: 9e7b47b
+
+== Repository: gscam ==
+Branch: ros2
+Latest: ca3da37
+
+== Repository: projection-tuv ==
+Branch: teensy-interface-refactor
+Latest: a876c26
+

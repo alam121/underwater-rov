@@ -1,0 +1,14 @@
+[workspace]
+channels = ["conda-forge"]
+name = "batman"
+platforms = ["osx-arm64", "linux-64"]
+version = "0.1.0"
+
+[tasks]
+build = "pio run"
+upload = "pio run -t upload"
+clean = "pio run -t clean"
+monitor = "pio device monitor"
+
+[dependencies]
+platformio = ">=6.1.18,<7"

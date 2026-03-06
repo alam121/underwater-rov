@@ -1,0 +1,154 @@
+[workspace]
+name = "batman-surface-computer"
+version = "1.0.0"
+description = "Development environment for the Batman TUV ROS 2 Interface Node"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+
+# --- Environments ---
+[environments]
+default = { features = ["humble", "build"], solve-group = "default" }
+
+# --- Feature Definitions ---
+[feature.build.dependencies]
+c-compiler = "*"
+cxx-compiler = "*"
+cmake = ">=3.22,<4"
+pkg-config = "*"
+make = "*"
+ninja = "*"
+colcon-common-extensions = "*"
+numpy = "*"
+fmt = "*"
+
+
+[feature.build.tasks]
+build = "colcon build --parallel-workers $(nproc) --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+
+[target.linux-64.tasks]
+build-wsl = "colcon build   --parallel-workers $(nproc)   --cmake-args     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON     -DCMAKE_PREFIX_PATH=$CONDA_PREFIX     -DCMAKE_IGNORE_PATH=\"/usr/include/python3.12;/usr/lib/python3.12\"         -DPython_ROOT_DIR=$PY_PREFIX     -DPython_EXECUTABLE=$PY_EXEC     -DPython_INCLUDE_DIR=$PY_INC     -DPython_LIBRARY=$PY_LIB     -DPython_NumPy_INCLUDE_DIR=$NP_INC     -DPython_FIND_STRATEGY=LOCATION         -DPython3_ROOT_DIR=$PY_PREFIX     -DPython3_EXECUTABLE=$PY_EXEC     -DPython3_INCLUDE_DIR=$PY_INC     -DPython3_LIBRARY=$PY_LIB     -DPython3_NumPy_INCLUDE_DIR=$NP_INC     -DPython3_FIND_STRATEGY=LOCATION"
+
+[feature.humble]
+channels = ["robostack-humble"]
+
+[feature.humble.dependencies]
+python = "*"
+python-build = "*"
+ros-humble-desktop = "*"
+ros-humble-sensor-msgs = "*"
+ros-humble-std-msgs = "*"
+ros-humble-visualization-msgs = "*"
+ros-humble-geometry-msgs = "*"
+ros-humble-tf2-ros = "*"
+ros-humble-rclcpp-components = "*"
+ros-humble-image-transport = "*"
+ros-humble-compressed-image-transport = "*"
+ros-humble-camera-calibration-parsers = "*"
+ros-humble-camera-info-manager = "*"
+ros-humble-cv-bridge = "*"
+ros-humble-image-geometry = "*"
+ros-humble-interactive-markers = "*"
+ros-humble-nav-msgs = "*"
+ros-humble-tf2-geometry-msgs = "*"
+ros-humble-pluginlib = "*"
+ros-humble-rviz-common = "*"
+ros-humble-rviz-rendering = "*"
+ros-humble-rviz-ogre-vendor = "*"
+ros-humble-joy = "*"
+vcstool = "*"
+ros-humble-rmw-fastrtps-cpp = "*"
+gstreamer = "*"
+gst-plugins-base = "*"
+gst-plugins-good = "*"
+gst-plugins-bad = "*"
+gst-plugins-ugly = "*"
+pkg-config = "*"
+# note: libgstreamer removed because solver reported no candidates for osx-arm64
+pytorch = "*"
+torchvision = "*"
+numpy = "*"
+pillow = "*"
+eigen = "*"
+pandas = "*"
+scikit-learn = "*"
+matplotlib = "*"
+scipy = "*"
+seaborn = "*"
+ipython = "*"
+jupyterlab = "*"
+openpyxl = "*"
+xlrd = "*"
+xlsxwriter = "*"
+statsmodels = "*"
+joblib = "*"
+pyyaml = "*"
+opencv = "*"
+setuptools = "*"
+setuptools-scm = "*"
+ros-humble-robot-localization = ">=3.5.3,<4"
+
+[target.linux-64.dependencies]
+libgl = "*"
+
+
+[feature.humble.activation.env]
+RMW_IMPLEMENTATION = "rmw_fastrtps_cpp"
+CMAKE_PREFIX_PATH = "$CONDA_PREFIX"
+CMAKE_MODULE_PATH = "$CONDA_PREFIX/share/cmake/Modules"
+PYTHON_EXECUTABLE = "$CONDA_PREFIX/bin/python3"
+
+
+[feature.humble.tasks]
+setup = """
+    mkdir -p src
+"""
+
+# Kill/shutdown helper to stop running ROS nodes (invokes utils/scripts/shutdown_ros.sh)
+kill = """
+bash -c '../utils/scripts/shutdown_ros.sh'
+"""
+rovai = """bash -c 'source install/setup.bash;ros2 launch batman_launch all.launch.py record:=true ai:=true'"""
+rov = """bash -c 'source install/setup.bash;ros2 launch batman_launch all.launch.py record:=true'"""
+rvai = """bash -c 'source install/setup.bash;ros2 launch batman_launch all.launch.py record:=false ai:=true'"""
+rv = """bash -c 'source install/setup.bash;ros2 launch batman_launch all.launch.py record:=false'"""
+
+# Experiment tasks - run system identification experiments
+run_sysid = """bash -c 'cd ../utils/scripts && . ../../surface-computer/install/setup.bash && ./run_sysid_experiment.sh "$@"' --"""
+run_sysid_bg = """bash -c 'cd ../utils/scripts && . ../../surface-computer/install/setup.bash && ./run_sysid_experiment.sh "$@" > /tmp/sysid_$$.log 2>&1 &' --"""
+
+# LQR experiment task
+run_lqr = """bash -c 'cd ../utils/scripts && . ../../surface-computer/install/setup.bash && ./run_lqr_experiment.sh "$@"' --"""
+
+clean = "rm -rf build/ install/ log/"
+test = "colcon test"
+
+
+# WSL Launch tasks
+rv-wsl = '''
+bash -c "
+  # Automatically get the Windows Host IP (default gateway)
+  export DISPLAY=$(ip route list default | awk '{print $3}'):0
+  export LIBGL_ALWAYS_SOFTWARE=1
+  
+  source install/setup.bash
+  ros2 launch batman_launch all.launch.py record:=false
+"
+'''
+[target.osx-arm64.tasks]
+build = """
+CMAKE_COMMAND=$(which cmake) colcon build --merge-install \
+  --cmake-args \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    -DCMAKE_MACOSX_RPATH=ON \
+    -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON \
+    -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+    -DCMAKE_INSTALL_RPATH="@loader_path/../lib" \
+  -DPython_EXECUTABLE=$(which python3) \
+  -DPython_ROOT_DIR=$CONDA_PREFIX
+"""
+
+[dependencies]
+make = ">=4.4.1,<5"
+cmake = ">=3.31.8,<4"
+numpy = ">=1.26.4,<2"

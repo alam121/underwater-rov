@@ -1,0 +1,126 @@
+#ifndef BATMAN_INTERFACE__UDP_SERVER_HPP_
+#define BATMAN_INTERFACE__UDP_SERVER_HPP_
+
+#include <fmt/core.h>
+
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <unistd.h>
+#include <cerrno>
+
+#include <cstdint>
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+#include <vector>
+#include <string>
+#include <cstring>
+
+#include <array>
+#include <memory>
+#include <thread>
+#include <mutex>
+#include <atomic>
+#include <functional>
+
+namespace batman
+{
+
+    class UDPServer
+    {
+    public:
+        using clock_t = std::chrono::high_resolution_clock;
+        using timePoint_t = std::chrono::time_point<clock_t>;
+
+        struct UDPMsg
+        {
+            size_t seq;
+            timePoint_t time;
+            std::vector<uint8_t> data;
+        };
+
+        // Ring buffer for handling burst UDP traffic
+        static constexpr size_t RING_BUFFER_SIZE = 32; // Power of 2 for efficient indexing
+        struct RingBufferSlot
+        {
+            std::atomic<bool> valid{false};
+            UDPMsg msg;
+        };
+
+        UDPServer() = default;
+        UDPServer(const UDPServer &rhs) = delete;
+        UDPServer(UDPServer &&rhs) = delete;
+        UDPServer &operator=(const UDPServer &rhs) = delete;
+        UDPServer &operator=(UDPServer &&rhs) = delete;
+        ~UDPServer();
+
+        explicit UDPServer(bool verbose);
+
+        void init();
+
+        void init(
+            uint32_t recvMaxSize,
+            uint16_t sendPort = 1560,
+            std::string_view sendAddr = "192.168.2.1",
+            uint16_t recvPort = 1561,
+            std::string_view recvAddr = "192.168.2.11");
+
+        UDPMsg getMsg();
+
+        void sendMsg(const std::vector<uint8_t> &msg) const;
+        void sendMsg(
+            const std::vector<uint8_t> &msg,
+            uint16_t sendPort,
+            const std::string &sendAddr) const;
+
+        template <typename T>
+        void subscribe(T &&cb)
+        {
+            if (verbose_)
+            {
+                fmt::print("Subscribed to UDPServer.\n");
+            }
+            cb_ = std::forward<T>(cb);
+            subscribed_ = true;
+        }
+
+    private:
+        void udpReceiveThreadFun();
+
+        bool initialized_ = false;
+        bool verbose_ = false;
+        std::atomic<bool> isRunning_ = false;
+        bool subscribed_ = false;
+
+        std::size_t seq_ = 0;
+        uint32_t recvMsgSize_ = 0;
+        std::vector<uint8_t> recvBuff_{};
+        std::vector<uint8_t> recvBuffTemp_{};
+        std::vector<uint8_t> msgDataBuff_{};
+        timePoint_t recvTimePoint_{};
+        uint16_t sendPort_{};
+        std::string sendAddr_{};
+        uint16_t recvPort_{};
+        std::string recvAddr_{};
+
+        int32_t socket_recv_{};
+        int32_t socket_send_{};
+        sockaddr_in servaddr_recv_{};
+        sockaddr_in servaddr_send_{};
+
+        std::thread recvThread_{};
+        std::mutex recvMutex_{};
+
+        // Ring buffer for burst traffic handling
+        std::array<RingBufferSlot, RING_BUFFER_SIZE> ringBuffer_{};
+        std::atomic<size_t> ringWriteIdx_{0};
+        std::atomic<size_t> ringReadIdx_{0};
+
+        UDPMsg currMsg_{};
+
+        std::function<void(const UDPMsg & /*msg*/)> cb_;
+    };
+
+} // namespace batman
+#endif // BATMAN_INTERFACE__UDP_SERVER_HPP_

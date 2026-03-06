@@ -1,0 +1,12 @@
+# Core System Configuration Parameters
+
+# Joystick Configuration
+joy:
+  device_name: "/dev/input/js0"
+  autorepeat_rate: 20.0  # Hz
+  deadzone: 0.05
+
+# Euler Publisher Configuration
+euler_publisher:
+  update_rate: 50.0  # Hz
+  publish_tf: true

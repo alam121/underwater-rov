@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>batman_launch</name>
+  <version>1.0.0</version>
+  <description>Collection of launch and config files</description>
+  <maintainer email="alsheda@kaust.edu.sa">Tayeb</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>gscam</exec_depend>
+  <exec_depend>image_transport</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>batman_msgs</exec_depend>
+  <exec_depend>batman_viz</exec_depend>
+
+  <!-- Robot localization for EKF state estimation -->
+  <exec_depend>robot_localization</exec_depend>
+
+  <!-- MAVROS runtime dependencies so launch files can start mavros_node -->
+  <exec_depend>mavros</exec_depend>
+  <exec_depend>mavros_msgs</exec_depend>
+
+  <!-- Build-time dependencies required for CMake find_package checks -->
+  <build_depend>mavros</build_depend>
+  <build_depend>mavros_msgs</build_depend>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_index_python</buildtool_depend>
+
+  <test_depend>xvfb</test_depend>
+  <test_depend>ament_cmake_pep257</test_depend>
+  <test_depend>ament_cmake_flake8</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

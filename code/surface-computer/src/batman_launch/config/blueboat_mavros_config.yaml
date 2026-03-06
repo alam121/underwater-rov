@@ -1,0 +1,29 @@
+/**:
+  ros__parameters:
+    # Connection parameters
+    conn:
+      timeout: 60.0
+      heartbeat_rate: 30.0
+    
+    # Time sync parameters
+    time:
+      time_ref_source: fcu
+      timesync_mode: MAVLINK
+      timesync_avg_alpha: 0.6
+    
+    # System parameters
+    system:
+      id: 1
+      component_id: 240
+    
+    # UAS prefix to avoid conflicts
+    uas_prefix: '/mavros_blueboat'
+    
+    # Plugin configuration
+    # Note: Using allowlist instead of whitelist (ROS2 naming convention)
+    # The actual plugin names use underscores, not the display names
+    
+    # Frame IDs
+    base_link_frame_id: "base_link"
+    odom_frame_id: "odom"
+    map_frame_id: "map"

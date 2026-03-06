@@ -1,0 +1,41 @@
+# Camera Configuration Parameters
+# These parameters can be loaded by camera launch files
+
+# Camera 1 Configuration
+camera1:
+  camera_id: 1
+  port: 5600
+  jpeg_quality: 10
+  namespace: "cam1"
+
+# Camera 2 Configuration  
+camera2:
+  camera_id: 2
+  port: 5601
+  jpeg_quality: 10
+  namespace: "cam2"
+
+# Camera 3 Configuration
+camera3:
+  camera_id: 3
+  port: 5602
+  jpeg_quality: 10
+  namespace: "cam3"
+
+# Camera 4 Configuration
+camera4:
+  camera_id: 4
+  port: 5603
+  jpeg_quality: 10
+  namespace: "cam4"
+
+# Common GStreamer Pipeline Configuration
+gstreamer:
+  pipeline_template: "udpsrc port={port} ! application/x-rtp, encoding-name=H264 ! rtph264depay ! h264parse ! avdec_h264 ! videoconvert"
+  
+# Image Transport Configuration
+image_transport:
+  use_sim_time: false
+  compressed:
+    format: "jpeg"
+    jpeg_quality: 10  # 1-100, lower = more compression
