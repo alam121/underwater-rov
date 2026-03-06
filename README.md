@@ -1,14 +1,3 @@
-## projection-simulator
-
-
-### 👥 Responsible
-
-|Altayeb-Moh'd Al-Shedayfat |
-| :---: |
-|  [<img src="https://gitlab.kaust.edu.sa/uploads/-/system/user/avatar/1060/avatar.png?width=192" width="192">][as]|
-
-[as]: https://gitlab.kaust.edu.sa/alsheda
-
 
 ### Background
 
